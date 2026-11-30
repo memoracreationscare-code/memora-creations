@@ -541,8 +541,16 @@ function openReturnDialog(orderId, button) {
           style="width:100%;padding:10px;margin-top:4px"
           placeholder="Please describe the problem"></textarea>
       </label>
-      <small>Please also send clear photos of the product and parcel on
-        WhatsApp 88740 50204 with your Order ID.</small>
+      <label>📦 Product ki photo (damage / galti dikhe) *
+        <input type="file" name="productPhotos" accept="image/jpeg,image/png,image/webp" multiple
+          style="width:100%;margin-top:4px">
+      </label>
+      <label>🏷️ Parcel ke upar lage label ki photo *
+        <input type="file" name="labelPhotos" accept="image/jpeg,image/png,image/webp" multiple
+          style="width:100%;margin-top:4px">
+      </label>
+      <small>Har ek me 1 se 3 photo, saaf aur roshni me. Photo 8 MB se chhoti ho.</small>
+      <small data-photo-msg style="color:#b3261e"></small>
       <div style="display:flex;gap:10px;justify-content:flex-end">
         <button type="button" data-close class="btn secondary">Close</button>
         <button type="submit" class="btn">Send request</button>
@@ -565,7 +573,42 @@ function openReturnDialog(orderId, button) {
 
     submit.disabled = true;
 
+    const msg = form.querySelector('[data-photo-msg]');
+    const uploadAll = async input => {
+      const files = Array.from(input.files || []).slice(0, 3);
+      const out = [];
+
+      for (const file of files) {
+        const data = new FormData();
+
+        data.append('photo', file);
+
+        const response = await fetch(window.MC.API_BASE + '/custom-photos', { method: 'POST', credentials: 'include', body: data });
+        const result = await response.json().catch(() => ({}));
+
+        if (response.status === 503) return null; // upload not set up on the server: photos optional
+        if (!response.ok || !result.photo) throw new Error(result.message || 'Photo upload nahi ho payi.');
+
+        out.push(result.photo);
+      }
+
+      return out;
+    };
+
     try {
+      msg.textContent = '';
+
+      if (!form.productPhotos.files.length || !form.labelPhotos.files.length) {
+        throw new Error('Product ki photo aur label ki photo, dono daalna zaroori hai.');
+      }
+
+      submit.textContent = 'Photos upload ho rahi hain...';
+
+      const productPhotos = await uploadAll(form.productPhotos);
+      const labelPhotos = productPhotos ? await uploadAll(form.labelPhotos) : null;
+
+      submit.textContent = 'Send request';
+
       await orderUI.api(
         '/orders/' + encodeURIComponent(orderId) + '/return-request',
         {
@@ -573,7 +616,9 @@ function openReturnDialog(orderId, button) {
           body: JSON.stringify({
             type: form.type.value,
             reason: form.reason.value,
-            details: form.details.value
+            details: form.details.value,
+            productPhotos: productPhotos || [],
+            labelPhotos: labelPhotos || []
           })
         }
       );
@@ -588,6 +633,8 @@ function openReturnDialog(orderId, button) {
 
     } catch (error) {
       submit.disabled = false;
+      submit.textContent = 'Send request';
+      msg.textContent = error.message || 'Could not send request.';
       orderUI.toast(error.message || 'Could not send request.', 'error');
     }
   });

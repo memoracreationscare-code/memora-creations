@@ -491,6 +491,16 @@ const orderSchema = new mongoose.Schema({
     },
     reason: { type: String, trim: true, maxlength: 120 },
     details: { type: String, trim: true, maxlength: 1000 },
+    /* Proof photos from the customer: the product and the parcel label (Cloudinary links). */
+    photos: {
+      type: [{
+        _id: false,
+        kind: { type: String, enum: ['PRODUCT', 'LABEL'] },
+        url: { type: String, maxlength: 500 },
+        publicId: { type: String, maxlength: 300 }
+      }],
+      default: undefined
+    },
     requestedAt: Date,
     adminNote: { type: String, trim: true, maxlength: 500 },
     resolvedAt: Date

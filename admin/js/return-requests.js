@@ -64,6 +64,7 @@
         <div class="rp-lines">
           <div><b>Reason:</b> ${esc(r.reason)}</div>
           <div>${esc(r.details)}</div>
+          ${(r.photos || []).length ? `<div class="rp-photos" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">${r.photos.map(p => /^https:\/\/res\.cloudinary\.com\//.test(p.url) ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" title="${p.kind === 'LABEL' ? 'Parcel label' : 'Product'}" style="text-align:center;font-size:11px;color:#6d5a49;text-decoration:none"><img src="${esc(p.url)}" alt="" loading="lazy" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid #e3d6c6;display:block"><span>${p.kind === 'LABEL' ? 'Label' : 'Product'}</span></a>` : '').join('')}</div>` : ''}
           <div class="rp-muted">${items}</div>
           <div class="rp-muted">Requested: ${esc(when(r.requestedAt))}</div>
           ${r.adminNote ? `<div class="rp-muted"><b>Your note:</b> ${esc(r.adminNote)}</div>` : ''}
