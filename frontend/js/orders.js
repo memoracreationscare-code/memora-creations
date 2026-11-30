@@ -470,18 +470,57 @@ const RETURN_STATUS_TEXT = {
   COMPLETED: 'Return request completed'
 };
 
+function returnTimeline(request) {
+
+  const status = request.status;
+  const pickup = request.pickup && request.pickup.bookedAt ? request.pickup : null;
+  const approved = status === 'APPROVED' || status === 'COMPLETED';
+
+  const steps = [
+    ['Request bheji gayi', true],
+    ['Request approve hui', approved],
+    ['Courier pickup book hua', Boolean(pickup) || status === 'COMPLETED'],
+    ['Saman humare paas aaya', status === 'COMPLETED']
+  ];
+
+  const dot = done =>
+    `<span style="display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;font-size:11px;font-weight:800;` +
+    `background:${done ? '#1f7a4a' : '#e6dccf'};color:${done ? '#fff' : '#8a7a68'}">${done ? '✓' : ''}</span>`;
+
+  const rows = steps.map(([label, done]) =>
+    `<div style="display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13px;color:${done ? '#2b1b12' : '#8a7a68'}">${dot(done)}<span>${orderUI.esc(label)}</span></div>`
+  ).join('');
+
+  const awb = pickup && pickup.awb ? String(pickup.awb) : '';
+  const info = pickup
+    ? `<div style="margin-top:6px;font-size:13px;color:#3b2a1d">🚚 ${orderUI.esc(pickup.courier || 'Courier')}` +
+      (awb ? ` · Tracking: <b>${orderUI.esc(awb)}</b> <a href="https://shiprocket.co/tracking/${encodeURIComponent(awb)}" target="_blank" rel="noopener noreferrer" style="color:#8a5a3b">Track karein</a>` : '') +
+      '<br><small>Courier aapke address se saman lene aayega. Saman usi packing me dein.</small></div>'
+    : status === 'APPROVED'
+      ? '<div style="margin-top:6px;font-size:12.5px;color:#6d5a49">Courier pickup jald book hoga, hum aapko batayenge.</div>'
+      : '';
+
+  return `<div class="mc-return-timeline" style="margin-top:8px;padding:10px 12px;border:1px solid #eadfce;border-radius:12px;background:#fffaf3">` +
+    `<div style="font-weight:800;font-size:13px;margin-bottom:4px">${request.type === 'REPLACEMENT' ? 'Replacement' : 'Return'} ka status</div>${rows}${info}</div>`;
+}
+
 function returnRequestHtml(order, safeId) {
 
   const request = order.returnRequest;
 
   if (request && request.status) {
 
-    const text = RETURN_STATUS_TEXT[request.status] || 'Return request sent';
+    if (request.status === 'REJECTED') {
+      return `
+        <span class="mc-request-sent">${orderUI.esc(RETURN_STATUS_TEXT.REJECTED)}</span>
+        ${request.adminNote
+          ? `<span class="mc-request-sent">${orderUI.esc(request.adminNote)}</span>`
+          : ''}
+      `;
+    }
 
     return `
-      <span class="mc-request-sent">
-        ${orderUI.esc(text)}
-      </span>
+      ${returnTimeline(request)}
       ${request.adminNote
         ? `<span class="mc-request-sent">${orderUI.esc(request.adminNote)}</span>`
         : ''}
