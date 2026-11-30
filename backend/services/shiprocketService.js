@@ -680,7 +680,104 @@ async function cancelShiprocketOrder(shiprocketOrderIds) {
 }
 
 
+/* =========================
+   RETURN PICKUP (reverse shipment)
+   The customer's address is the pickup point, the shop's own Shiprocket
+   pickup location is where the parcel comes back to. The courier is chosen
+   by Shiprocket automatically. If that last step fails (e.g. wallet is
+   low) the return order still exists in Shiprocket and the error says so.
+========================= */
+
+function ymdHm(d) {
+  const p = n => String(n).padStart(2, '0');
+
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function buildReturnPayload(order, shop, pkg, now = new Date()) {
+  const a = order.shippingAddress || {};
+  const c = order.customer || {};
+  const items = (order.items || []).map(i => ({
+    name: String(i.name || 'Item'),
+    sku: String(i.productId || i.sku || 'SKU'),
+    units: Math.max(1, Number(i.quantity) || 1),
+    selling_price: Number(i.unitPrice) || 0
+  }));
+
+  return {
+    order_id: `RET-${order.orderId}`,
+    order_date: ymdHm(now),
+    channel_id: '',
+    pickup_customer_name: a.fullName || c.fullName || 'Customer',
+    pickup_address: a.addressLine || '',
+    pickup_city: a.city || '',
+    pickup_state: a.state || '',
+    pickup_country: 'India',
+    pickup_pincode: String(a.pinCode || ''),
+    pickup_email: c.email || shop.email || 'noreply@memoracreationscare.in',
+    pickup_phone: String(a.mobile || c.mobile || ''),
+    shipping_customer_name: shop.name || 'Memora Creations',
+    shipping_address: shop.address || '',
+    shipping_city: shop.city || '',
+    shipping_state: shop.state || '',
+    shipping_country: 'India',
+    shipping_pincode: String(shop.pin_code || ''),
+    shipping_email: shop.email || 'noreply@memoracreationscare.in',
+    shipping_phone: String(shop.phone || ''),
+    order_items: items,
+    payment_method: 'Prepaid',
+    total_discount: 0,
+    sub_total: items.reduce((s, i) => s + i.selling_price * i.units, 0),
+    length: Number(pkg.length) || 15,
+    breadth: Number(pkg.width) || 15,
+    height: Number(pkg.height) || 10,
+    weight: Number(pkg.weight) || 0.5
+  };
+}
+
+async function createReturnPickup(order, pkg = {}, pickupLocationName = 'Home') {
+  const shop = await getPickupLocation(pickupLocationName);
+  const payload = buildReturnPayload(order, shop, pkg);
+
+  if (!payload.pickup_address || !payload.pickup_pincode) {
+    throw new Error('Customer ka address poora nahi hai.');
+  }
+
+  const created = await shiprocketRequest('/orders/create/return', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  });
+
+  const shipmentId = created?.shipment_id || created?.payload?.shipment_id;
+  const srOrderId = created?.order_id || created?.payload?.order_id;
+
+  if (!shipmentId) throw new Error('Shiprocket ne return order nahi banaya.');
+
+  const out = { shiprocketOrderId: String(srOrderId || ''), shipmentId: String(shipmentId), awb: '', courier: '' };
+
+  try {
+    const assigned = await shiprocketRequest('/courier/assign/awb', {
+      method: 'POST',
+      body: JSON.stringify({ shipment_id: Number(shipmentId), is_return: 1 })
+    });
+    const d = assigned?.response?.data || assigned?.data || assigned || {};
+
+    out.awb = String(d.awb_code || d.awb || '');
+    out.courier = String(d.courier_name || '');
+  } catch (err) {
+    out.assignError = err.message;
+  }
+
+  return out;
+}
+
+
 module.exports = {
+
+  buildReturnPayload,
+
+  createReturnPickup,
+
 
   cancelShiprocketOrder,
 

@@ -44,7 +44,10 @@
       ? `<button class="ac-mark" data-act="APPROVED" data-id="${esc(r.id)}" type="button">Approve</button>
          <button class="ac-mark" data-act="REJECTED" data-id="${esc(r.id)}" type="button">Reject</button>`
       : r.status === 'APPROVED'
-        ? `<button class="ac-mark" data-act="COMPLETED" data-id="${esc(r.id)}" type="button">Mark completed</button>`
+        ? (r.pickup
+            ? ''
+            : `<button class="ac-mark" data-pickup="${esc(r.id)}" type="button">🚚 Pickup book karein</button>`) +
+          `<button class="ac-mark" data-act="COMPLETED" data-id="${esc(r.id)}" type="button">Mark completed (saman mil gaya)</button>`
         : '';
 
     return `
@@ -67,6 +70,8 @@
           ${(r.photos || []).length ? `<div class="rp-photos" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">${r.photos.map(p => /^https:\/\/res\.cloudinary\.com\//.test(p.url) ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" title="${p.kind === 'LABEL' ? 'Parcel label' : 'Product'}" style="text-align:center;font-size:11px;color:#6d5a49;text-decoration:none"><img src="${esc(p.url)}" alt="" loading="lazy" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid #e3d6c6;display:block"><span>${p.kind === 'LABEL' ? 'Label' : 'Product'}</span></a>` : '').join('')}</div>` : ''}
           <div class="rp-muted">${items}</div>
           <div class="rp-muted">Requested: ${esc(when(r.requestedAt))}</div>
+          ${r.pickup ? `<div class="rp-muted"><b>Pickup book hai:</b> ${esc(r.pickup.courier || 'Courier')} ${r.pickup.awb ? '· AWB ' + esc(r.pickup.awb) : ''} ${r.pickup.note ? '<br>' + esc(r.pickup.note) : ''}</div>` : ''}
+          ${r.status === 'APPROVED' ? '<div class="rp-muted">⚠️ Refund tabhi karein jab saman wapas aa jaye.</div>' : ''}
           ${r.adminNote ? `<div class="rp-muted"><b>Your note:</b> ${esc(r.adminNote)}</div>` : ''}
         </div>
 
@@ -107,6 +112,26 @@
   }
 
   list.addEventListener('click', async event => {
+    const pick = event.target.closest('[data-pickup]');
+
+    if (pick) {
+      if (!(await window.mcConfirm('Shiprocket par return pickup book hoga aur courier ka kharcha wallet se katega. Karein?', { title: 'Pickup book karein?', okText: 'Haan, book karo' }))) return;
+
+      pick.disabled = true;
+
+      try {
+        const r = await api('/admin/return-requests/' + encodeURIComponent(pick.dataset.pickup) + '/pickup', { method: 'POST', body: JSON.stringify({}) });
+
+        toast(r.pickup && r.pickup.awb ? 'Pickup book ho gaya. AWB: ' + r.pickup.awb : 'Pickup order ban gaya. Courier Shiprocket se assign karein.', 'success');
+        await load();
+      } catch (e) {
+        pick.disabled = false;
+        toast(e.message || 'Pickup book nahi hua.', 'error');
+      }
+
+      return;
+    }
+
     const button = event.target.closest('[data-act]');
 
     if (!button) return;
