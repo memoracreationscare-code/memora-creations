@@ -221,9 +221,10 @@ async function sweepCustomPhotos(deps = {}, now = new Date()) {
 
   for (const r of old) {
     const inOrder = await Order.exists({ 'items.customPhotos.publicId': r.public_id });
-    const inCart = inOrder ? null : await Cart.exists({ 'items.customPhotos.publicId': r.public_id });
+    const inReturn = inOrder ? null : await Order.exists({ 'returnRequest.photos.publicId': r.public_id });
+    const inCart = inOrder || inReturn ? null : await Cart.exists({ 'items.customPhotos.publicId': r.public_id });
 
-    if (!inOrder && !inCart) unused.push(r.public_id);
+    if (!inOrder && !inReturn && !inCart) unused.push(r.public_id);
   }
 
   if (unused.length) result.orphans = await destroyPhotos(unused, client);

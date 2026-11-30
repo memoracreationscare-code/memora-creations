@@ -72,7 +72,7 @@ test('sweep deletes old delivered/cancelled order photos and unused uploads, kee
     Order: {
       find: q => { orderQuery = q; return { limit: async () => orders }; },
       updateOne: async (...a) => { updates.push(a); },
-      exists: async q => (q['items.customPhotos.publicId'].endsWith('/inuse') ? { _id: 1 } : null)
+      exists: async q => (q['returnRequest.photos.publicId'] ? null : (q['items.customPhotos.publicId'].endsWith('/inuse') ? { _id: 1 } : null))
     },
     Cart: { exists: async () => null }
   };

@@ -46,6 +46,29 @@ const requestReturn = asyncHandler(async (req, res) => {
   if (!reason) throw error(400, 'Please select a reason.');
   if (details.length < 5) throw error(400, 'Please describe the problem in a few words.');
 
+  /* Proof photos: at least one of the product and one of the parcel label. They must be the
+     customer's own Cloudinary uploads. If photo upload is not set up on the server, they are optional
+     so a customer is never blocked from returning. */
+  const photoSvc = require('../services/customPhotoService');
+  const uploadReady = Boolean(photoSvc.cloudinaryClient());
+  let productPhotos;
+  let labelPhotos;
+
+  try {
+    productPhotos = photoSvc.cleanPhotos(body.productPhotos, String(userId)).slice(0, 3);
+    labelPhotos = photoSvc.cleanPhotos(body.labelPhotos, String(userId)).slice(0, 3);
+  } catch (_) {
+    throw error(400, 'Photo sahi nahi hai. Dobara upload karein.');
+  }
+
+  if (uploadReady && !productPhotos.length) throw error(400, 'Product ki photo daalna zaroori hai.');
+  if (uploadReady && !labelPhotos.length) throw error(400, 'Parcel ke label ki photo daalna zaroori hai.');
+
+  const photos = [
+    ...productPhotos.map(p => ({ kind: 'PRODUCT', url: p.url, publicId: p.publicId })),
+    ...labelPhotos.map(p => ({ kind: 'LABEL', url: p.url, publicId: p.publicId }))
+  ];
+
   const order = await Order.findOne({ _id: req.params.id, user: userId });
 
   if (!order) throw error(404, 'Order not found.');
@@ -68,6 +91,7 @@ const requestReturn = asyncHandler(async (req, res) => {
           status: 'REQUESTED',
           reason,
           details,
+          ...(photos.length ? { photos } : {}),
           requestedAt: new Date()
         }
       }
@@ -97,6 +121,7 @@ const listReturnRequests = asyncHandler(async (_req, res) => {
     status: o.returnRequest.status,
     reason: o.returnRequest.reason || '',
     details: o.returnRequest.details || '',
+    photos: (o.returnRequest.photos || []).map(p => ({ kind: p.kind, url: p.url })),
     requestedAt: o.returnRequest.requestedAt || null,
     adminNote: o.returnRequest.adminNote || '',
     resolvedAt: o.returnRequest.resolvedAt || null,
