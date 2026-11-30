@@ -768,6 +768,16 @@ router.post(
 );
 
 router.get(
+  '/parcels',
+  require('../controllers/adminParcelsController').listParcels
+);
+
+router.post(
+  '/parcels/refresh',
+  require('../controllers/adminParcelsController').refreshParcels
+);
+
+router.get(
   '/return-requests',
   returnRequestController.listReturnRequests
 );

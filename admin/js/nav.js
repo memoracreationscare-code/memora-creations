@@ -150,6 +150,7 @@
     { title: '', items: [['dashboard.html', '▦', 'Dashboard']] },
     { title: 'Orders & Payments', items: [
       ['orders.html', '▣', 'Orders'],
+      ['parcels.html', '🚚', 'Parcels'],
       ['cancellation-requests.html', '✕', 'Cancellation Requests'],
       ['return-requests.html', '↩', 'Return Requests'],
       ['return-parcels.html', '📦', 'Return Parcels'],
