@@ -772,6 +772,16 @@ router.get(
   require('../controllers/adminParcelsController').listParcels
 );
 
+router.get(
+  '/return-pickups',
+  require('../controllers/adminParcelsController').listReturnPickups
+);
+
+router.post(
+  '/return-pickups/refresh',
+  require('../controllers/adminParcelsController').refreshReturnPickups
+);
+
 router.post(
   '/parcels/refresh',
   require('../controllers/adminParcelsController').refreshParcels

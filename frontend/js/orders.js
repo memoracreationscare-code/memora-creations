@@ -494,7 +494,8 @@ function returnTimeline(request) {
   const awb = pickup && pickup.awb ? String(pickup.awb) : '';
   const info = pickup
     ? `<div style="margin-top:6px;font-size:13px;color:#3b2a1d">🚚 ${orderUI.esc(pickup.courier || 'Courier')}` +
-      (awb ? ` · Tracking: <b>${orderUI.esc(awb)}</b> <a href="https://shiprocket.co/tracking/${encodeURIComponent(awb)}" target="_blank" rel="noopener noreferrer" style="color:#8a5a3b">Track karein</a>` : '') +
+      (pickup.status ? `<br>Status: <b>${orderUI.esc(pickup.status)}</b>` : '') +
+      (awb ? `<br>Tracking: <b>${orderUI.esc(awb)}</b> <a href="https://shiprocket.co/tracking/${encodeURIComponent(awb)}" target="_blank" rel="noopener noreferrer" style="color:#8a5a3b">Track karein</a>` : '') +
       '<br><small>Courier aapke address se saman lene aayega. Saman usi packing me dein.</small></div>'
     : status === 'APPROVED'
       ? '<div style="margin-top:6px;font-size:12.5px;color:#6d5a49">Courier pickup jald book hoga, hum aapko batayenge.</div>'

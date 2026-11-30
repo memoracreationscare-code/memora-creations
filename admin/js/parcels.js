@@ -9,6 +9,7 @@
   let parcels = [];
   let counts = {};
   let filter = 'all';
+  let mode = 'out';
 
   const COLORS = {
     ready: ['#fff4e0', '#a15c00'],
@@ -31,7 +32,45 @@
     return m ? `https://wa.me/91${m}?text=${encodeURIComponent(text)}` : '';
   }
 
+  const BACK_TABS = { ready: 'Pickup pending', transit: 'Raaste me', out: 'Pahunchne wala', delivered: 'Aa gaya', problem: 'Dikkat' };
+  const OUT_TABS = { ready: 'Pickup pending', transit: 'On the way', out: 'Out for delivery', delivered: 'Delivered', problem: 'Problem' };
+
+  function backCard(p) {
+    const [bg, fg] = COLORS[p.kind] || COLORS.ready;
+    const track = `https://shiprocket.co/tracking/${encodeURIComponent(p.awb)}`;
+    const lines = [
+      p.bookedAt ? `Pickup book: ${when(p.bookedAt)}` : '',
+      p.pickedUpAt ? `Customer se uthaya: ${when(p.pickedUpAt)}` : '',
+      p.arrivedAt ? `Aapke paas aaya: ${when(p.arrivedAt)}` : (p.eta ? `Kab tak aayega: ${when(p.eta).split(',')[0]}` : ''),
+      p.trackedAt ? `Status check: ${when(p.trackedAt)}` : ''
+    ].filter(Boolean).map(esc).join('<br>');
+
+    return `
+      <article class="rp-card">
+        <div>
+          <span class="rp-badge" style="background:${bg};color:${fg}">${esc(p.kindLabel)}</span>
+          <div class="ac-name" style="margin-top:8px">${esc(p.fullName || 'Customer')}</div>
+          <div class="ac-meta">${esc(p.mobile)}<br>Order ${esc(p.orderId)} · ${esc(money(p.amount))}
+            ${p.paymentMethod === 'COD' ? '<span class="rp-cod">COD</span>' : ''}<br>${esc(p.requestType === 'REPLACEMENT' ? 'Replacement' : 'Return')}: ${esc(p.reason)}</div>
+        </div>
+        <div class="rp-lines">
+          <div><b>${esc(p.courier || 'Courier')}</b>${p.awb ? ' · AWB ' + esc(p.awb) : ''}</div>
+          <div>${esc(p.status)}</div>
+          ${p.lastLocation ? `<div>📍 Abhi kahan: <b>${esc(p.lastLocation)}</b>${p.lastActivityAt ? ' (' + esc(when(p.lastActivityAt)) + ')' : ''}</div>` : ''}
+          <div class="rp-muted">${lines}</div>
+          ${p.note ? `<div class="rp-muted">${esc(p.note)}</div>` : ''}
+          ${p.requestStatus === 'APPROVED' && p.kind === 'delivered' ? '<div class="rp-muted">✅ Saman aa gaya. Check karke Return Requests me "Mark completed" karein, phir refund.</div>' : ''}
+        </div>
+        <div class="ac-actions">
+          ${p.awb ? `<a class="ac-wa" target="_blank" rel="noopener noreferrer" href="${esc(track)}">Track</a>` : ''}
+          <a class="ac-wa" href="/admin/return-requests.html">Return request</a>
+        </div>
+      </article>`;
+  }
+
   function card(p) {
+    if (mode === 'back') return backCard(p);
+
     const [bg, fg] = COLORS[p.kind] || COLORS.ready;
     const track = p.trackingUrl || `https://shiprocket.co/tracking/${encodeURIComponent(p.awb)}`;
     const wa = whatsapp(p);
@@ -66,9 +105,12 @@
     const shown = parcels.filter(p => (filter === 'all' || p.kind === filter) &&
       (!q || [p.orderId, p.fullName, p.mobile, p.awb].some(v => String(v || '').toLowerCase().includes(q))));
 
+    $('#pcMode').querySelectorAll('.rp-tab').forEach(b => b.classList.toggle('active', b.dataset.m === mode));
+
     tabs.querySelectorAll('.rp-tab').forEach(b => {
       const n = counts[b.dataset.s];
-      const base = b.textContent.replace(/\s*\(\d+\)$/, '');
+      const names = mode === 'back' ? BACK_TABS : OUT_TABS;
+      const base = names[b.dataset.s] || 'All';
 
       b.textContent = n ? `${base} (${n})` : base;
       b.classList.toggle('active', b.dataset.s === filter);
@@ -82,7 +124,7 @@
     list.innerHTML = '<div class="ac-state">Loading...</div>';
 
     try {
-      const data = await api('/admin/parcels');
+      const data = await api(mode === 'back' ? '/admin/return-pickups' : '/admin/parcels');
 
       parcels = data.parcels || [];
       counts = data.counts || {};
@@ -101,6 +143,17 @@
     render();
   });
 
+  $('#pcMode').addEventListener('click', e => {
+    const b = e.target.closest('[data-m]');
+
+    if (!b || b.dataset.m === mode) return;
+    mode = b.dataset.m;
+    filter = 'all';
+    parcels = [];
+    counts = {};
+    load();
+  });
+
   search.addEventListener('input', render);
 
   $('#pcRefresh').addEventListener('click', async e => {
@@ -110,7 +163,7 @@
     btn.textContent = 'Shiprocket se pooch rahe hain...';
 
     try {
-      const r = await api('/admin/parcels/refresh', { method: 'POST', body: JSON.stringify({}) });
+      const r = await api(mode === 'back' ? '/admin/return-pickups/refresh' : '/admin/parcels/refresh', { method: 'POST', body: JSON.stringify({}) });
 
       toast(`${r.checked} parcel check hue, ${r.updated} order aage badhe.`, 'success');
       await load();

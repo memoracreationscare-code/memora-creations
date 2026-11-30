@@ -515,5 +515,7 @@ async function getShipmentTracking(req, res) {
 
 module.exports = {
   getShipmentTracking,
-  refreshShipmentTracking
+  refreshShipmentTracking,
+  readTrackingStatus,
+  parseTrackingDate
 };

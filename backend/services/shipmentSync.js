@@ -153,6 +153,8 @@ function startShipmentSync() {
         console.log('[Shipment Sync] orders updated:', result.updated);
       }
 
+      await require('./returnPickupTracker').syncReturnPickups().catch(err => console.warn('[Return pickup tracking]', err.message));
+
       const cod = await require('./codAutoReceive').autoReceiveCod();
 
       if (cod.updated) {

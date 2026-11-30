@@ -25,7 +25,7 @@ test('admin parcels: routes, page, nav, safe rendering', () => {
   assert.match(r, /'\/parcels'/);
   assert.match(r, /'\/parcels\/refresh'/);
   assert.match(read('backend/controllers/adminParcelsController.js'), /error\(422/);
-  assert.match(read('admin/parcels.html'), /parcels\.js\?v=1/);
+  assert.match(read('admin/parcels.html'), /parcels\.js\?v=2/);
   assert.match(read('admin/orders.html'), /admin\/parcels\.html">Parcels/);
   assert.match(read('admin/dashboard.html'), /admin\/parcels\.html/);
   const js = read('admin/js/parcels.js');
