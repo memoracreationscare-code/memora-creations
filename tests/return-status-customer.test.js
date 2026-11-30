@@ -10,7 +10,7 @@ test('customer order APIs hide internal pickup details', () => {
   const c = read('backend/controllers/orderController.js');
   assert.match(c, /function publicReturnPickup/);
   assert.match(c, /publicReturnPickup\(order\);\s*\}\);/);
-  assert.match(c, /bookedAt: pk\.bookedAt, awb: pk\.awb \|\| '', courier: pk\.courier \|\| ''/);
+  assert.match(c, /bookedAt: pk\.bookedAt, awb: pk\.awb \|\| '', courier: pk\.courier \|\| '', status: pk\.status/);
   assert.ok(!/shiprocketOrderId/.test(c.slice(c.indexOf('function publicReturnPickup'), c.indexOf('function publicReturnPickup') + 500)));
 });
 

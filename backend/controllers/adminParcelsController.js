@@ -68,4 +68,66 @@ const refreshParcels = asyncHandler(async (_req, res) => {
   }
 });
 
-module.exports = { listParcels, refreshParcels };
+/* Parcels coming BACK from customers (booked from Admin -> Return requests). */
+const listReturnPickups = asyncHandler(async (_req, res) => {
+  const { returnKind, RETURN_KIND_LABEL } = require('../services/returnPickupTracker');
+  const orders = await Order.find({ 'returnRequest.pickup.bookedAt': { $exists: true } })
+    .sort({ 'returnRequest.pickup.bookedAt': -1 })
+    .limit(300)
+    .lean();
+
+  const parcels = orders.map(o => {
+    const r = o.returnRequest || {};
+    const pk = r.pickup || {};
+    const a = o.shippingAddress || {};
+    const kind = r.status === 'COMPLETED' && returnKind(pk) === 'ready' ? 'delivered' : returnKind(pk);
+
+    return {
+      id: String(o._id),
+      orderId: o.orderId || '',
+      requestType: r.type || '',
+      requestStatus: r.status || '',
+      reason: r.reason || '',
+      fullName: a.fullName || '',
+      mobile: a.mobile || '',
+      city: [a.city, a.pinCode].filter(Boolean).join(' - '),
+      amount: Number(o.grandTotal || 0),
+      paymentMethod: o.paymentMethod || '',
+      courier: pk.courier || '',
+      awb: pk.awb || '',
+      status: pk.status || (pk.awb ? 'Status abhi nahi aaya' : 'Courier abhi assign nahi hua'),
+      note: pk.note || '',
+      kind,
+      kindLabel: RETURN_KIND_LABEL[kind],
+      lastLocation: pk.lastLocation || '',
+      lastActivityAt: pk.lastActivityAt || null,
+      eta: pk.eta || null,
+      pickedUpAt: pk.pickedUpAt || null,
+      arrivedAt: pk.arrivedAt || null,
+      bookedAt: pk.bookedAt || null,
+      trackedAt: pk.trackedAt || null
+    };
+  });
+
+  const counts = { all: parcels.length, ready: 0, transit: 0, out: 0, delivered: 0, problem: 0 };
+
+  parcels.forEach(p => { counts[p.kind] += 1; });
+
+  return ok(res, { parcels, counts });
+});
+
+const refreshReturnPickups = asyncHandler(async (_req, res) => {
+  const { configured } = require('../services/shiprocketService');
+
+  if (!configured()) throw error(422, 'Shiprocket abhi connect nahi hai. Admin -> Keys & Connections me check karein.');
+
+  try {
+    const r = await require('../services/returnPickupTracker').syncReturnPickups({ limit: 30 });
+
+    return ok(res, { checked: r.checked || 0, updated: r.updated || 0 });
+  } catch (err) {
+    throw error(422, 'Status abhi refresh nahi ho paya: ' + String(err.message || 'Shiprocket error').slice(0, 140));
+  }
+});
+
+module.exports = { listParcels, refreshParcels, listReturnPickups, refreshReturnPickups };

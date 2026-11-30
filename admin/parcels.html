@@ -321,7 +321,7 @@
     <section class="ac-head">
       <h1>Parcels</h1>
       <p>
-        Aapke bheje har parcel ka status: uthaya gaya ya nahi, raaste me, delivered
+        Aapke bheje parcel aur customer se wapas aane wale (return) parcel ka status: uthaya gaya ya nahi, kahan hai, kab tak aayega, delivered
         ya koi dikkat. Status Shiprocket se aata hai aur har 30 minute me apne aap
         badalta hai. Abhi naya status chahiye to <b>Refresh status</b> dabayein.
       </p>
@@ -331,6 +331,11 @@
       <div class="ac-controls">
         <button id="pcRefresh" class="btn" type="button">Refresh status</button>
         <input id="pcSearch" type="search" placeholder="Order ID, naam, mobile ya AWB" aria-label="Search parcels" style="flex:1;min-width:180px;padding:10px;border:1px solid var(--mc-border);border-radius:10px;font:inherit">
+      </div>
+
+      <div class="rp-tabs" id="pcMode" style="margin-top:14px">
+        <button class="rp-tab active" type="button" data-m="out">📦 Bheje gaye parcel</button>
+        <button class="rp-tab" type="button" data-m="back">↩️ Return aane wale parcel</button>
       </div>
 
       <div class="rp-tabs" id="pcTabs">
@@ -350,7 +355,7 @@
 
   <script src="/frontend/js/app.js?v=19"></script>
   <script src="/admin/js/auth.js?v=20"></script>
-  <script src="/admin/js/parcels.js?v=1"></script>
+  <script src="/admin/js/parcels.js?v=2"></script>
 
 </body>
 </html>

@@ -509,7 +509,15 @@ const orderSchema = new mongoose.Schema({
       shipmentId: String,
       awb: String,
       courier: String,
-      note: { type: String, maxlength: 300 }
+      note: { type: String, maxlength: 300 },
+      /* Live courier tracking of the parcel coming back (filled by the tracker). */
+      status: { type: String, maxlength: 100 },
+      lastLocation: { type: String, maxlength: 150 },
+      lastActivityAt: Date,
+      eta: Date,
+      pickedUpAt: Date,
+      arrivedAt: Date,
+      trackedAt: Date
     },
     requestedAt: Date,
     adminNote: { type: String, trim: true, maxlength: 500 },

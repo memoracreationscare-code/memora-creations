@@ -295,7 +295,7 @@ function publicReturnPickup(order) {
   if (!pk) return order;
 
   order.returnRequest.pickup = pk.bookedAt
-    ? { bookedAt: pk.bookedAt, awb: pk.awb || '', courier: pk.courier || '' }
+    ? { bookedAt: pk.bookedAt, awb: pk.awb || '', courier: pk.courier || '', status: pk.status || '', eta: pk.eta || null, arrivedAt: pk.arrivedAt || null }
     : undefined;
 
   return order;
