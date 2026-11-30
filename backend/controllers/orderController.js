@@ -276,6 +276,7 @@ const listOrders = asyncHandler(
 
     orders.forEach(order => {
       order.returnEligible = checkEligibility(order).ok;
+      publicReturnPickup(order);
     });
 
     return ok(res, {
@@ -284,6 +285,21 @@ const listOrders = asyncHandler(
 
   }
 );
+
+
+/* The customer sees only the courier and tracking number of a return pickup,
+   never internal Shiprocket ids or error notes. */
+function publicReturnPickup(order) {
+  const pk = order.returnRequest && order.returnRequest.pickup;
+
+  if (!pk) return order;
+
+  order.returnRequest.pickup = pk.bookedAt
+    ? { bookedAt: pk.bookedAt, awb: pk.awb || '', courier: pk.courier || '' }
+    : undefined;
+
+  return order;
+}
 
 
 /* =====================================
@@ -314,6 +330,7 @@ const getOrder = asyncHandler(
     order.returnEligible =
       require('../utils/returnRequests')
         .checkEligibility(order).ok;
+    publicReturnPickup(order);
 
     return ok(res, {
       order
