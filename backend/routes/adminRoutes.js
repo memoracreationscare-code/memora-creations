@@ -772,6 +772,11 @@ router.get(
   returnRequestController.listReturnRequests
 );
 
+router.post(
+  '/return-requests/:id/pickup',
+  returnRequestController.bookPickup
+);
+
 router.patch(
   '/return-requests/:id',
   returnRequestController.updateReturnRequest

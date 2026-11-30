@@ -501,6 +501,16 @@ const orderSchema = new mongoose.Schema({
       }],
       default: undefined
     },
+    /* Shiprocket reverse pickup, booked by the owner from Admin -> Return requests. */
+    pickup: {
+      startedAt: Date,
+      bookedAt: Date,
+      shiprocketOrderId: String,
+      shipmentId: String,
+      awb: String,
+      courier: String,
+      note: { type: String, maxlength: 300 }
+    },
     requestedAt: Date,
     adminNote: { type: String, trim: true, maxlength: 500 },
     resolvedAt: Date
