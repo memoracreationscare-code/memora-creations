@@ -58,7 +58,7 @@ test('server is wired: headers, limiter handlers, origin blocks', () => {
   assert.match(s, /default-src 'none'; frame-ancestors 'none'/);
   assert.match(s, /Permissions-Policy/);
   assert.match(s, /private, no-store/);
-  assert.strictEqual((s.match(/handler: onLimit/g) || []).length, 4);
+  assert.strictEqual((s.match(/handler: onLimit/g) || []).length, 5);
   assert.strictEqual((s.match(/logSecurity\('BLOCKED_ORIGIN'/g) || []).length, 3);
 });
 
