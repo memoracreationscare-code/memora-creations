@@ -392,6 +392,16 @@ const login =
       }
 
 
+      const lock = require('../utils/loginLock');
+      const waitMin = lock.lockedMinutes('user', mobile, 8);
+
+      if (waitMin) {
+        throw error(
+          429,
+          `Bahut zyada galat koshish. ${waitMin} minute baad try karein, ya "Forgot password" use karein.`
+        );
+      }
+
       const user =
         await User
           .findOne({
@@ -414,6 +424,7 @@ const login =
       ) {
 
         require('../utils/securityLog').logSecurity('LOGIN_FAILED', req, mobile);
+        lock.recordFailure('user', mobile);
 
         throw error(
           401,
@@ -422,6 +433,8 @@ const login =
 
       }
 
+
+      lock.clear('user', mobile);
 
       if (user.parentConsent && user.parentConsent.status === 'PENDING') {
         throw error(

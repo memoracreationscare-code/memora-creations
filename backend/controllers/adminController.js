@@ -166,6 +166,16 @@ const login = asyncHandler(async (req, res) => {
     );
   }
 
+  const lock = require('../utils/loginLock');
+  const waitMin = lock.lockedMinutes('admin', email, 5);
+
+  if (waitMin) {
+    throw error(
+      429,
+      `Bahut zyada galat koshish. ${waitMin} minute baad dobara try karein.`
+    );
+  }
+
   const admin = await Admin.findOne({
     email
   }).select('+passwordHash +twoFactor.enabled +twoFactor.secretEnc +twoFactor.recoveryHashes +twoFactor.lastStep');
@@ -179,6 +189,7 @@ const login = asyncHandler(async (req, res) => {
     ))
   ) {
     require('../utils/securityLog').logSecurity('ADMIN_LOGIN_FAILED', req, email);
+    lock.recordFailure('admin', email);
 
     throw error(
       401,
@@ -206,6 +217,7 @@ const login = asyncHandler(async (req, res) => {
 
     if (!(await twoFactor.verifyLogin(Admin, admin, otp))) {
       require('../utils/securityLog').logSecurity('ADMIN_OTP_FAILED', req, email);
+      lock.recordFailure('admin', email);
       throw error(
         401,
         'Code galat hai. Dobara try karein (ya recovery code daalein).'
@@ -213,6 +225,8 @@ const login = asyncHandler(async (req, res) => {
     }
 
   }
+
+  lock.clear('admin', email);
 
   admin.lastLoginAt = new Date();
 

@@ -88,6 +88,22 @@ const createOrder = asyncHandler(
 
     siteSettings.assertStoreOpen(error);
 
+    /* Abuse guard: a customer cannot hold stock with many unpaid online orders.
+       (Unpaid orders are cancelled automatically after ~40 minutes.) */
+    const openUnpaid = await Order.countDocuments({
+      user: req.user._id,
+      paymentMethod: 'CASHFREE',
+      paymentStatus: 'PENDING',
+      orderStatus: { $ne: 'Cancelled' }
+    });
+
+    if (openUnpaid >= 5) {
+      throw error(
+        429,
+        'Aapke kai payment abhi adhure hain. Pehle unhe poora karein ya thodi der baad try karein.'
+      );
+    }
+
     if (
       req.body?.codAdvance === true &&
       !siteSettings.peek().codEnabled

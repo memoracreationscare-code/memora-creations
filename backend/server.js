@@ -284,6 +284,16 @@ app.use('/api/auth/register', authLimiter);
 app.use('/api/admin/login', authLimiter);
 app.use('/api/payment', authLimiter);
 app.use('/api/cashfree', authLimiter);
+// Placing orders: a normal customer needs only a few per hour.
+app.use('/api/orders/cod', rateLimit({
+  handler: onLimit,
+  windowMs: 60 * 60 * 1000,
+  limit: 15,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { success: false, message: 'Bahut zyada order koshish. Thodi der baad dobara try karein.' }
+}));
+
 app.use('/api/coupons', rateLimit({
   handler: onLimit,
   windowMs: 15 * 60 * 1000,
