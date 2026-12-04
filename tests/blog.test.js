@@ -23,7 +23,7 @@ test('every article is complete for search engines', () => {
     assert.match(h, /"@type": "Article"/, f);
     assert.equal((h.match(/<h1>/g) || []).length, 1, f);
     assert.match(h, /href="\/frontend\/products\.html\?q=/, f); // links to the shop
-    assert.match(h, /app\.js\?v=37/, f);
+    assert.match(h, /app\.js\?v=38/, f);
     assert.doesNotMatch(h, /\{[a-z]+\}/, f); // no unfilled template placeholder
   }
 });
