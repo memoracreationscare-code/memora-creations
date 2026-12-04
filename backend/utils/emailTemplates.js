@@ -47,9 +47,9 @@ function shell(title, bodyHtml, button, opts = {}) {
       <div style="font-size:13px;color:#6d5a49;line-height:1.7"><b style="color:#3b2a1d">Madad chahiye?</b><br>
       WhatsApp: <a href="https://wa.me/${esc(sp.wa)}" style="color:#8a5a3b;text-decoration:none">${esc(sp.shown)}</a> &nbsp;|&nbsp; Email: <a href="mailto:${esc(sp.email)}" style="color:#8a5a3b;text-decoration:none">${esc(sp.email)}</a></div>
     </td></tr>
-    <tr><td align="center" style="padding:18px 10px 4px;font-size:12px;color:#8a7a68;line-height:1.6">
+    <tr><td align="center" style="padding:18px 10px 4px;font-size:12px;color:#76695a;line-height:1.6">
       Memora Creations &middot; Kotwa Kalan, Kushinagar, Uttar Pradesh 274305<br>
-      <a href="https://memoracreationscare.in" style="color:#8a7a68">memoracreationscare.in</a>
+      <a href="https://memoracreationscare.in" style="color:#76695a">memoracreationscare.in</a>
     </td></tr>
   </table>
 </td></tr></table></body></html>`;
@@ -61,7 +61,7 @@ function itemsTable(items) {
     `<td style="padding:9px 0;border-bottom:1px solid #f0e8de;text-align:right">${rupees(i.lineTotal != null ? i.lineTotal : (i.unitPrice ?? i.price ?? 0) * (i.quantity || 1))}</td></tr>`
   ).join('');
 
-  return `<table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:10px"><tr><td style="padding:8px 0;border-bottom:2px solid #eadfd3;font-size:12px;letter-spacing:1px;color:#8a7a68">ITEM</td><td style="padding:8px 0;border-bottom:2px solid #eadfd3;font-size:12px;letter-spacing:1px;color:#8a7a68;text-align:right">AMOUNT</td></tr>${rows}</table>`;
+  return `<table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:10px"><tr><td style="padding:8px 0;border-bottom:2px solid #eadfd3;font-size:12px;letter-spacing:1px;color:#76695a">ITEM</td><td style="padding:8px 0;border-bottom:2px solid #eadfd3;font-size:12px;letter-spacing:1px;color:#76695a;text-align:right">AMOUNT</td></tr>${rows}</table>`;
 }
 
 const ORDER_EVENTS = {
@@ -115,7 +115,7 @@ function orderEmail(event, order) {
   const body =
     `<p style="margin:0 0 10px">Hi ${esc(name)},</p>` +
     `<p style="margin:0 0 10px">${esc(m.text)}</p>` +
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf5ef;border-radius:10px;margin:14px 0 6px"><tr><td style="padding:12px 16px;font-size:14px"><span style="color:#8a7a68">Order</span><br><b>${esc(order.orderId)}</b></td><td align="right" style="padding:12px 16px;font-size:14px"><span style="color:#8a7a68">Total</span><br><b>${rupees(order.grandTotal)}</b></td></tr></table>` +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf5ef;border-radius:10px;margin:14px 0 6px"><tr><td style="padding:12px 16px;font-size:14px"><span style="color:#76695a">Order</span><br><b>${esc(order.orderId)}</b></td><td align="right" style="padding:12px 16px;font-size:14px"><span style="color:#76695a">Total</span><br><b>${rupees(order.grandTotal)}</b></td></tr></table>` +
     itemsTable(order.items);
 
   return {
@@ -155,7 +155,7 @@ function occasionReminderEmail(user, d, days) {
     `<p style="margin:0 0 10px">Dear ${esc(name)},</p>` +
     `<p style="margin:0 0 10px;font-size:16px"><b>${esc(who)} ka ${esc(what)} ${esc(when)} hai! 🎁</b></p>` +
     '<p style="margin:0 0 10px">Aapne ye din Memora Creations me save kiya tha, isliye yaad dila rahe hain. Abhi order karein to gift time par pahunch jayega.</p>' +
-    '<p style="margin:0;font-size:12px;color:#8a7a68">Ye yaad dilana band karne ke liye profile page se ye din hata dein.</p>';
+    '<p style="margin:0;font-size:12px;color:#76695a">Ye yaad dilana band karne ke liye profile page se ye din hata dein.</p>';
 
   return {
     subject: `${who} ka ${what} ${when} hai 🎁 - Memora Creations`,
@@ -185,7 +185,7 @@ function backInStockEmail(product) {
     '<p style="margin:0 0 10px">Aapne jis product ke liye alert maanga tha, wo ab wapas stock me hai:</p>' +
     `<p style="margin:0 0 6px;font-size:16px"><b>${esc(product.name)}</b></p>` +
     `<p style="margin:0;font-size:14px">${rupees(product.sellingPrice)}</p>` +
-    '<p style="margin:12px 0 0;font-size:13px;color:#8a7a68">Stock limited hota hai, jaldi order karein.</p>';
+    '<p style="margin:12px 0 0;font-size:13px;color:#76695a">Stock limited hota hai, jaldi order karein.</p>';
 
   return {
     subject: `Back in stock: ${product.name}`,
@@ -200,13 +200,13 @@ function priceDropEmail(user, drops) {
   const name = String((user && user.fullName) || '').split(' ')[0] || 'Dost';
   const rows = drops.map(d =>
     `<p style="margin:0 0 10px;font-size:15px"><b>${esc(d.name)}</b><br>` +
-    `<span style="text-decoration:line-through;color:#8a7a68">${rupees(d.oldPrice)}</span> ` +
+    `<span style="text-decoration:line-through;color:#76695a">${rupees(d.oldPrice)}</span> ` +
     `<b style="color:#1f7a3d">${rupees(d.newPrice)}</b></p>`).join('');
   const body =
     `<p style="margin:0 0 10px">Dear ${esc(name)},</p>` +
     '<p style="margin:0 0 10px">Aapki Wishlist ke product ka daam kam ho gaya hai:</p>' +
     rows +
-    '<p style="margin:12px 0 0;font-size:13px;color:#8a7a68">Offer limited samay ke liye ho sakta hai.</p>';
+    '<p style="margin:12px 0 0;font-size:13px;color:#76695a">Offer limited samay ke liye ho sakta hai.</p>';
 
   return {
     subject: drops.length === 1 ? `Price drop: ${drops[0].name}` : 'Aapki Wishlist ke products sasta ho gaye',

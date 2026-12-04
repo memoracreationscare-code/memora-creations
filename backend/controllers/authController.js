@@ -75,6 +75,11 @@ const register =
   asyncHandler(
     async (req, res) => {
 
+      /* Spam trap: real people never see this hidden field, bots fill it. */
+      if (String(req.body.companyWebsite || '').trim()) {
+        throw error(400, 'Signup nahi ho paya. Dobara try karein.');
+      }
+
       const fullName =
         cleanString(
           req.body.fullName,

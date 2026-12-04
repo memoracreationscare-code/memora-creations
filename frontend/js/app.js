@@ -12,6 +12,11 @@
 =========================================
 */
 
+/* Safety net: always use the secure (https) site. */
+if (location.protocol === 'http:' && /(^|\.)memoracreationscare\.in$/.test(location.hostname)) {
+  location.replace('https://' + location.host + location.pathname + location.search + location.hash);
+}
+
 const API =
   'https://api.memoracreationscare.in/api';
 

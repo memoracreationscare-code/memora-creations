@@ -485,10 +485,10 @@ function returnTimeline(request) {
 
   const dot = done =>
     `<span style="display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;font-size:11px;font-weight:800;` +
-    `background:${done ? '#1f7a4a' : '#e6dccf'};color:${done ? '#fff' : '#8a7a68'}">${done ? '✓' : ''}</span>`;
+    `background:${done ? '#1f7a4a' : '#e6dccf'};color:${done ? '#fff' : '#76695a'}">${done ? '✓' : ''}</span>`;
 
   const rows = steps.map(([label, done]) =>
-    `<div style="display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13px;color:${done ? '#2b1b12' : '#8a7a68'}">${dot(done)}<span>${orderUI.esc(label)}</span></div>`
+    `<div style="display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13px;color:${done ? '#2b1b12' : '#76695a'}">${dot(done)}<span>${orderUI.esc(label)}</span></div>`
   ).join('');
 
   const awb = pickup && pickup.awb ? String(pickup.awb) : '';

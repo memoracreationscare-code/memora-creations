@@ -5,7 +5,7 @@
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const style = document.createElement('style');
   style.textContent = `.mc-sd .sd-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0e8de;font-size:14px}
-.mc-sd .sd-row small{color:#8a7a68;display:block}
+.mc-sd .sd-row small{color:#76695a;display:block}
 .mc-sd .sd-del{border:0;background:none;color:#b3261e;font-weight:700;cursor:pointer;padding:6px}
 .mc-sd form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .mc-sd form .full{grid-column:1/-1}
