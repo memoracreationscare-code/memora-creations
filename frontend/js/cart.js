@@ -122,6 +122,8 @@ async function loadCartPage() {
                     <img
                       src="${window.MC.esc(image)}"
                       alt="${window.MC.esc(product.name || 'Product')}"
+                      loading="lazy"
+                      decoding="async"
                     >
 
 
