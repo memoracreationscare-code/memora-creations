@@ -36,7 +36,7 @@
     return true;
   }
 
-  fetch(root + '/settings').then(r => r.json()).then(d => {
+  (window.__mcSettings ? window.__mcSettings.then(s => ({ settings: s })) : fetch(root + '/settings').then(r => r.json())).then(d => {
     const s = (d && (d.settings || d.data || d)) || {};
     if (s.trustBadgesEnabled === false) return;
     const box = build(s);

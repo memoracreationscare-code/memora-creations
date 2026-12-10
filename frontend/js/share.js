@@ -79,8 +79,7 @@
 
   let settings = { shareEnabled: true, waOrderEnabled: true, waOrderText: '', whatsapp: DEFAULT_WA };
 
-  const ready = fetch(API_ROOT + '/settings')
-    .then(r => r.json())
+  const ready = (window.__mcSettings ? window.__mcSettings.then(s => ({ settings: s })) : fetch(API_ROOT + '/settings').then(r => r.json()))
     .then(data => {
       const s = (data && (data.settings || data.data || data)) || {};
 

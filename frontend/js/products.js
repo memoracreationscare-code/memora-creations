@@ -454,7 +454,7 @@
       let returnsOn = true;
 
       try {
-        const data = await MC.api('/settings');
+        const data = window.__mcSettings ? { settings: await window.__mcSettings } : await MC.api('/settings');
         days = Number(data.settings?.returnWindowDays) || 7;
         codOn = data.settings?.codEnabled !== false;
         returnsOn = data.settings?.returnsEnabled !== false;
