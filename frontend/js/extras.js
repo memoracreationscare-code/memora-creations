@@ -270,9 +270,9 @@
   function loadSettings() {
     if (!window.MC || typeof window.MC.api !== 'function') return;
 
-    window.MC.api('/settings')
+    (window.__mcSettings ? window.__mcSettings.then(s => ({ settings: s })) : window.MC.api('/settings'))
       .then(data => {
-        settings = data.settings || null;
+        settings = data.settings && Object.keys(data.settings).length ? data.settings : null;
 
         if (!settings) return;
 

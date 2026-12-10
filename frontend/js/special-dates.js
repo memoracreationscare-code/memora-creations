@@ -83,8 +83,7 @@
     const anchor = document.getElementById('addressesCard');
     if (!anchor || document.querySelector('.mc-sd')) return;
     try {
-      const r = await fetch(window.MC.API_BASE + '/settings');
-      const d = await r.json();
+      const d = window.__mcSettings ? { settings: await window.__mcSettings } : await (await fetch(window.MC.API_BASE + '/settings')).json();
       const s = (d && (d.settings || d.data || d)) || {};
       if (s.occasionReminderEnabled === false) return;
     } catch (_) { /* show it; the server decides about emails */ }

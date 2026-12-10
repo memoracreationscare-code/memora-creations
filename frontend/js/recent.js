@@ -24,8 +24,7 @@
   const money = n => '₹' + Number(n || 0).toLocaleString('en-IN');
 
   let settings = { recentViewedEnabled: true, installAppEnabled: true };
-  const ready = fetch(API_ROOT + '/settings')
-    .then(r => r.json())
+  const ready = (window.__mcSettings ? window.__mcSettings.then(s => ({ settings: s })) : fetch(API_ROOT + '/settings').then(r => r.json()))
     .then(d => {
       const s = (d && (d.settings || d.data || d)) || {};
       settings = {
