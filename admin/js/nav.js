@@ -156,6 +156,7 @@
       ['return-parcels.html', '📦', 'Return Parcels'],
       ['payments.html', '₹', 'Online Payments & Refunds'],
       ['reports.html', '📊', 'Reports'],
+      ['performance.html', '⚡', 'Performance'],
       ['cod-remittance.html', '💵', 'COD Remittance']
     ] },
     { title: 'Catalog & Marketing', items: [
