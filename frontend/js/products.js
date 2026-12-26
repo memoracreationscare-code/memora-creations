@@ -309,7 +309,7 @@
   function fillFilters(params) {
     const search = $('#filterForm [name="q"]');
     const sort = $('#filterForm [name="sort"]');
-    if (search) search.value = params.get('q') || '';
+    if (search && document.activeElement !== search) search.value = params.get('q') || '';
     if (sort) sort.value = params.get('sort') || 'mix';
     ['minPrice', 'maxPrice'].forEach(name => {
       const field = $('#filterForm [name="' + name + '"]');
@@ -334,16 +334,20 @@
     }
   }
 
+  let loadSeq = 0;
+
   async function loadProducts() {
     const grid = $('#productGrid');
     if (!grid) return;
     const params = new URLSearchParams(location.search);
+    const mySeq = ++loadSeq;
     fillFilters(params);
     grid.innerHTML = '<div class="products-empty"><strong>Loading products...</strong></div>';
     // Important: category and product requests are independent.
     void loadCategories(params);
     try {
       const result = await MC.api('/products?' + params.toString());
+      if (mySeq !== loadSeq) return; // a newer search already replaced this one
       productsCache = Array.isArray(result.products) ? result.products : [];
       // default view (no sort chosen, no search) = fresh random mix on every refresh
       if (!params.get('sort') && !params.get('q')) productsCache = await MC.shuffleProducts(productsCache);
@@ -689,6 +693,24 @@
       }
       const query = params.toString();
       location.href = location.pathname + (query ? '?' + query : '');
+    });
+  }
+
+  // Search while typing: waits until the customer pauses (350 ms) so one word
+  // = one request, not one request per letter. Enter still works as before.
+  const liveSearch = $('#filterForm [name="q"]');
+  if (liveSearch && $('#productGrid')) {
+    let timer = null;
+    liveSearch.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const params = new URLSearchParams(location.search);
+        const q = liveSearch.value.trim();
+        if (q) params.set('q', q); else params.delete('q');
+        const query = params.toString();
+        history.replaceState(null, '', location.pathname + (query ? '?' + query : ''));
+        loadProducts();
+      }, 350);
     });
   }
 

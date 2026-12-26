@@ -97,7 +97,11 @@ try {
   );
 }
 
+/* Request id + slow/failed request log + p95 latency (Admin -> Performance). */
+app.use('/api', require('./middleware/requestLog').requestLog);
+
 if (compression) {
+  // compression >= 1.8 also sends Brotli (br) to browsers that ask for it.
   app.use(compression());
 }
 
@@ -516,7 +520,7 @@ if (require.main === module) {
 
   connectDatabase()
     .then(() => {
-      app.listen(port, () => {
+      const server = app.listen(port, () => {
         // Stops Render from sleeping while customers are around.
         require('./services/keepAwake').start();
 
@@ -548,6 +552,11 @@ if (require.main === module) {
           `Memora Creations running on port ${port}`
         );
       });
+
+      // A stuck or very slow client must not hold a connection forever.
+      server.requestTimeout = 120000;  // whole request (photo uploads included)
+      server.headersTimeout = 30000;
+      server.keepAliveTimeout = 65000; // longer than Render's 60 s proxy timeout
     })
     .catch(error => {
       console.error(

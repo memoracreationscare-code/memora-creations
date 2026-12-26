@@ -45,6 +45,7 @@ async function getShiprocketToken() {
     `${SHIPROCKET_BASE}/auth/login`,
     {
       method: 'POST',
+      signal: AbortSignal.timeout(20000),
       headers: {
         'Content-Type': 'application/json'
       },
@@ -96,6 +97,7 @@ async function shiprocketRequest(
     `${SHIPROCKET_BASE}${path}`,
     {
       ...options,
+      signal: options.signal || AbortSignal.timeout(25000),
 
       headers: {
         'Content-Type':

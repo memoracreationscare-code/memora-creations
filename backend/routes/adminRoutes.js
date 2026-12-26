@@ -768,6 +768,11 @@ router.post(
 );
 
 router.get(
+  '/performance',
+  require('../controllers/adminPerformanceController').getPerformance
+);
+
+router.get(
   '/parcels',
   require('../controllers/adminParcelsController').listParcels
 );

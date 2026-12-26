@@ -454,3 +454,17 @@ body.has-bottomnav{padding-bottom:0!important}
 .category-grid{grid-template-columns:repeat(3,1fr)}
 }
 
+
+/* Smooth page changes: pages fade into each other instead of a white flash.
+   Works in Chrome/Edge/Safari 18+; other browsers simply ignore it. */
+@view-transition { navigation: auto; }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: .22s;
+  animation-timing-function: ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
